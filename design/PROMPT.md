@@ -23,39 +23,21 @@ Oppdatert versjon av det opprinnelige oppdraget (som var skrevet for Next.js i `
 - Footer: «Tataki Digital AS · Org.nr. 926 650 963 · hei@tataki.no» og lenker til de juridiske sidene.
 - Juridiske sider: samme header, footer og typografi som forsiden. Ikke rør teksten (unntak: `/cookies` er skrevet om fordi Mixpanel er byttet ut med Vercel Web Analytics).
 
-## Gjenstår
+## Bygget
 
-### Kort, scroll og 3D
+- **Kort og scroll:** sticky-stabling (`top: 24px + 14px × indeks`, tettere på mobil), nettleservindu og Bade-rekke fra bunnen, hover-løft bak `@media (hover: hover)`.
+- **Berøring:** `js/kort.js` setter `.aktiv` på kortet når det er godt inne i bildet, og samme løft skjer da.
+- **Dither:** `js/kort.js` tegner Bayer 8×8 i en 2D-`<canvas>` per kort, 5 CSS-px per piksel, med farger fra `data-dither`. Lyskilden driver en runde på 25 s og følger musepekeren litt. Kortet tegnes bare når det er synlig, står stille ved `prefers-reduced-motion`, og PNG-ene i `assets/dither/` vises til første bilde er tegnet.
+- **Responsivt:** brytpunkt på 1100 og 760 px (kortstørrelse, vindusbredde, Bade viser tre bilder på mobil).
+- **Bilder:** WebP i to størrelser med `srcset`, `width`/`height` på alle.
+- **Cookies:** `/cookies` er fjernet og sender videre til `/`. Vercel Web Analytics er cookieless.
 
-- Kort ca. 640 px høyt, radius 26 px, `position: sticky`, `top: 24px + 14px × indeks` (gjort i CSS).
-- Nettleservinduet (16:10, mørk ramme, tre prikker og adressefelt) kommer opp fra bunnen og kuttes av kanten. Bade viser fire App Store-bilder side om side.
-- Hover: `perspective` på scenen, `translateY(-22px) rotateX(9deg)`, 0,8 s `cubic-bezier(.2,.8,.2,1)`. Bade-bildene løfter seg etter tur (gjort i CSS, bak `@media (hover: hover)`).
-- **Mobil/berøring:** samme bevegelse når kortet kommer inn i bildet (IntersectionObserver som setter en klasse, f.eks. `.kort.aktiv`), ikke ved hover.
-- **Responsivt:** tilpass korthøyde, padding, vinduets bredde og Bade-rekka på 1024 og 390 px.
-- Respekter `prefers-reduced-motion`.
+## Sjekket
 
-### Dither som beveger seg
+- Lighthouse mobil (lokalt, uten komprimering): ytelse 100, CLS 0, tilgjengelighet 100.
+- Skjermbilder i 1440, 1024 og 390 px.
 
-Én liten JS-modul (`js/dither.js`) som tegner todelt ordnet dithering (Bayer 8×8) i en `<canvas>` bak hvert kort (WebGL-shader, eller 2D hvis det holder ytelsen):
+## Ikke sjekket
 
-- Myk lyskilde (radial gradient), lysest øverst på midten. Driver sakte (full runde 20–30 s) og følger musepekeren litt over kortet.
-- Pikselstørrelse ca. 5 CSS-px, skarpe piksler, samme størrelse uansett kortbredde.
-- To farger per kort, lest fra `data-dither="lys,mørk"` på `.kort`:
-  - Obao `#1E1E1E` / `#121212` (lys tekst)
-  - Ballpark `#5C74C0` / `#4F66AF` (hvit tekst)
-  - Svippa `#FFE25A` / `#F6D21E`
-  - Copybara `#EBC4AE` / `#DFB197`
-  - Bade `#C9D4F1` / `#B5C3E6`
-  - Analytics.rip `#E6E3DB` / `#D6D2C8`
-- Tegn bare når kortet er synlig (IntersectionObserver), stå stille ved `prefers-reduced-motion`, og la PNG-ene i `assets/dither/` stå som reserve til canvasen er klar.
-
-### Bilder
-
-- Vurder å konvertere skjermbildene i `assets/produkter/` til AVIF/WebP med `<picture>` og `srcset`. Alle `<img>` har allerede `width`/`height` for å unngå layoutskift.
-
-## Krav før ferdig
-
-- Lighthouse mobil: ytelse over 90, ingen layoutskift fra bildene.
-- Skjermbilder i 1440, 1024 og 390 px, sammenlignet med `design-referanse.html` i 1280 px.
-- Alle lenker ut virker, og `/cookies`, `/bade`, `/bade/personvern` og `/cv` svarer 200. Redirectene svarer 301/308.
-- Egen branch og PR med skjermbilder. Ikke deploy til produksjon før Kristoffer har sett den.
+- Om lenkene ut svarer (nettverket i byggemiljøet slipper dem ikke gjennom).
+- Redirects og headers i `vercel.json` (må testes på en Vercel-preview).

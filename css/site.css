@@ -305,10 +305,18 @@ img {
 }
 
 /* Forside – produktkort.
-   Utgangspunkt rett fra design/design-referanse.html. Statiske dither-PNG-er
-   er reserve til canvas-ditheren er på plass (se design/PROMPT.md). */
+   Mål fra design/design-referanse.html. Dither-PNG-ene er reserve til
+   canvasen fra js/kort.js har tegnet første bilde. */
 
 .produkter {
+  --kort-h: 640px;
+  --kort-pad: 34px 40px 0;
+  --scene-top: 150px;
+  --vindu-b: 70%;
+  --vindu-bunn: -150px;
+  --mock-b: 220px;
+  --mock-gap: 20px;
+  --mock-bunn: -70px;
   display: flex;
   flex-direction: column;
   gap: 56px;
@@ -318,9 +326,10 @@ img {
 .kort {
   position: sticky;
   display: block;
-  height: 640px;
+  height: var(--kort-h);
   border-radius: 26px;
   overflow: hidden;
+  isolation: isolate;
   background-size: 100% 100%;
   image-rendering: pixelated;
   box-shadow: 0 -18px 40px -22px rgba(0, 0, 0, 0.28);
@@ -341,12 +350,26 @@ img {
 .kort--bade { background-image: url(/assets/dither/bade.png); }
 .kort--analytics { background-image: url(/assets/dither/gra.png); }
 
+.dither {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  opacity: 0;
+}
+
+.dither.klar {
+  opacity: 1;
+}
+
 .kort-topp {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 24px;
-  padding: 34px 40px 0;
+  padding: var(--kort-pad);
   position: relative;
   z-index: 2;
 }
@@ -381,9 +404,10 @@ img {
   left: 0;
   right: 0;
   bottom: 0;
-  top: 150px;
+  top: var(--scene-top);
   perspective: 1300px;
   perspective-origin: 50% 0;
+  image-rendering: auto;
 }
 
 .enhet {
@@ -394,9 +418,9 @@ img {
 }
 
 .vindu {
-  width: 70%;
-  left: 15%;
-  bottom: -150px;
+  width: var(--vindu-b);
+  left: calc((100% - var(--vindu-b)) / 2);
+  bottom: var(--vindu-bunn);
   border-radius: 14px 14px 0 0;
   overflow: hidden;
   background: var(--mork);
@@ -413,6 +437,7 @@ img {
 
 .vindu .bar i {
   display: block;
+  flex-shrink: 0;
   width: 9px;
   height: 9px;
   border-radius: 5px;
@@ -440,18 +465,18 @@ img {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -70px;
+  bottom: var(--mock-bunn);
   display: flex;
   justify-content: center;
-  gap: 20px;
+  gap: var(--mock-gap);
   transform-style: preserve-3d;
 }
 
 .mock {
   position: relative;
-  width: 220px;
+  width: var(--mock-b);
   flex-shrink: 0;
-  border-radius: 22px;
+  border-radius: calc(var(--mock-b) / 10);
   overflow: hidden;
   box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.35);
   transform-origin: 50% 100%;
@@ -461,6 +486,7 @@ img {
 .mock img {
   display: block;
   width: 100%;
+  aspect-ratio: 600 / 1299;
 }
 
 .mock:nth-child(2) { transition-delay: 0.05s; }
@@ -472,6 +498,7 @@ img {
   transition: transform 0.3s ease;
 }
 
+/* Løft: hover med mus, .aktiv (satt av js/kort.js) på berøringsskjerm */
 @media (hover: hover) {
   .kort:hover .vindu {
     transform: translateY(-22px) rotateX(9deg);
@@ -486,10 +513,104 @@ img {
   }
 }
 
+.kort.aktiv .vindu {
+  transform: translateY(-22px) rotateX(9deg);
+  box-shadow: 0 50px 60px -30px rgba(0, 0, 0, 0.5);
+}
+
+.kort.aktiv .mock {
+  transform: translateY(-36px) translateZ(40px) rotateX(9deg);
+  box-shadow: 0 50px 50px -26px rgba(0, 0, 0, 0.5);
+}
+
+@media (max-width: 1100px) {
+  .produkter {
+    --kort-h: 600px;
+    --vindu-b: 78%;
+    --vindu-bunn: -120px;
+    --mock-b: 180px;
+    --mock-gap: 16px;
+  }
+}
+
+@media (max-width: 760px) {
+  .hero {
+    padding: 40px 0 56px;
+  }
+  .produkter {
+    --kort-h: 440px;
+    --kort-pad: 24px 22px 0;
+    --scene-top: 150px;
+    --vindu-b: 90%;
+    --vindu-bunn: -70px;
+    --mock-b: 30%;
+    --mock-gap: 10px;
+    --mock-bunn: -40px;
+    gap: 40px;
+  }
+  .kort {
+    border-radius: 20px;
+  }
+  .kort:nth-child(n) {
+    top: calc(12px + 8px * var(--i, 0));
+  }
+  .kort:nth-child(2) { --i: 1; }
+  .kort:nth-child(3) { --i: 2; }
+  .kort:nth-child(4) { --i: 3; }
+  .kort:nth-child(5) { --i: 4; }
+  .kort:nth-child(6) { --i: 5; }
+  .kort-topp {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .kort-tittel {
+    flex-direction: column;
+  }
+  .kort-navn {
+    font-size: 28px;
+  }
+  .kort-linje {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .kort-lenke {
+    font-size: 15px;
+  }
+  .vindu {
+    border-radius: 10px 10px 0 0;
+  }
+  .vindu .bar {
+    height: 22px;
+    gap: 5px;
+    padding: 0 10px;
+  }
+  .vindu .bar i {
+    width: 7px;
+    height: 7px;
+  }
+  .vindu .bar b {
+    height: 9px;
+    margin-left: 6px;
+  }
+  .mock {
+    border-radius: 12px;
+  }
+  .mock:nth-child(4) {
+    display: none;
+  }
+  .kort.aktiv .mock {
+    transform: translateY(-24px) translateZ(30px) rotateX(9deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .enhet,
   .mock,
   .pil {
     transition: none;
+  }
+  .kort.aktiv .vindu,
+  .kort.aktiv .mock {
+    transform: none;
   }
 }

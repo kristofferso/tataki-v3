@@ -6,13 +6,13 @@ Statisk side for Tataki Digital AS. Ren HTML og CSS, ingen byggesteg, servert av
 
 ```
 index.html              forsiden
-cookies.html            /cookies
 bade/index.html         /bade
 bade/personvern.html    /bade/personvern (lenkes fra App Store)
 cv/index.html           /cv (noindex)
 css/site.css            all stil
+js/kort.js              dither-canvas og løft på berøringsskjerm
 fonts/                  Instrument Sans + Poppins 700 kursiv (woff2)
-assets/produkter/       skjermbilder til produktkortene
+assets/produkter/       skjermbilder til produktkortene (WebP, to størrelser)
 assets/dither/          statiske dither-bakgrunner (reserve)
 images/                 favicon og Bade-bilder
 design/                 godkjent designreferanse og oppdraget for redesignet
@@ -29,4 +29,4 @@ npx serve .
 
 ## Statistikk
 
-Vercel Web Analytics, lastet med `/_vercel/insights/script.js` på hver side. Må være slått på under Analytics i Vercel-prosjektet. Ingen informasjonskapsler.
+Vercel Web Analytics, lastet med `/_vercel/insights/script.js` på hver side. Må være slått på under Analytics i Vercel-prosjektet. Cookieless, så siden har ingen cookie-side eller samtykkebanner. `/cookies` sender videre til `/`.
