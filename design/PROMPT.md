@@ -32,6 +32,16 @@ Oppdatert versjon av det opprinnelige oppdraget (som var skrevet for Next.js i `
 - **Bilder:** WebP i to størrelser med `srcset`, `width`/`height` på alle.
 - **Cookies:** `/cookies` er fjernet og sender videre til `/`. Vercel Web Analytics er cookieless.
 
+## Bevegelse (etter Emil Kowalskis animasjonsskills)
+
+- Enhetene drives av fjærer i `js/kort.js` (respons + demping). Løft: kritisk dempet opp (0,5 s), underdempet ned (0,42 s, demping 0,55), så den lander med et lite dupp. Trykk snapper ned (0,14 s), slipp spretter opp (0,34 s, demping 0,5).
+- Enheten vipper litt mot pekeren. Bade-telefonene har ulik responstid, så de løfter seg som en bølge.
+- Lyset i ditheren følger pekeren på en treg fjær.
+- Stabel: kortet som dekkes skaleres ned (3 % per lag) og mørkner, 1:1 med scroll.
+- Inngang én gang: overskriftslinjene og første kort, `cubic-bezier(0.23, 1, 0.32, 1)`.
+- Telefonene har eget `perspective()` i stedet for delt `preserve-3d`, som ga uskarp rastrering i Chrome.
+- Redusert bevegelse: ingen fjærer, ingen stabel, inngangen bare som fade.
+
 ## Sjekket
 
 - Lighthouse mobil (lokalt, uten komprimering): ytelse 100, CLS 0, tilgjengelighet 100.

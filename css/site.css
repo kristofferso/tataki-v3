@@ -22,6 +22,9 @@
   --gra: #8a867d;
   --dempet: #55534e;
   --bredde: 1240px;
+  /* Kurver fra Emil Kowalskis animate-skill */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --marg: 40px;
 }
 
@@ -111,7 +114,11 @@ img {
   letter-spacing: -0.045em;
 }
 
-.hero h1 span {
+.hero .linje {
+  display: block;
+}
+
+.hero .linje--gra {
   color: var(--gra);
 }
 
@@ -410,21 +417,38 @@ img {
   image-rendering: auto;
 }
 
+/* Enhetene (nettleservindu og telefoner) styres av fjærer i js/kort.js.
+   CSS-en gir bare hvilestilling og geometri. */
+
 .enhet {
   position: absolute;
+  width: var(--vindu-b);
+  left: calc((100% - var(--vindu-b)) / 2);
+  bottom: var(--vindu-bunn);
   transform-origin: 50% 100%;
-  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.8s ease;
   will-change: transform;
 }
 
 .vindu {
-  width: var(--vindu-b);
-  left: calc((100% - var(--vindu-b)) / 2);
-  bottom: var(--vindu-bunn);
+  position: relative;
   border-radius: 14px 14px 0 0;
   overflow: hidden;
   background: var(--mork);
   box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.35);
+}
+
+/* Løftet skygge på eget lag, så bare opacity endres per bilde */
+.skygge {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 50px 60px -30px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.enhet > .skygge {
+  border-radius: 14px 14px 0 0;
 }
 
 .vindu .bar {
@@ -469,7 +493,6 @@ img {
   display: flex;
   justify-content: center;
   gap: var(--mock-gap);
-  transform-style: preserve-3d;
 }
 
 .mock {
@@ -477,10 +500,15 @@ img {
   width: var(--mock-b);
   flex-shrink: 0;
   border-radius: calc(var(--mock-b) / 10);
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+
+.mock-flate {
+  position: relative;
+  border-radius: inherit;
   overflow: hidden;
   box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.35);
-  transform-origin: 50% 100%;
-  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.8s ease;
 }
 
 .mock img {
@@ -489,38 +517,76 @@ img {
   aspect-ratio: 600 / 1299;
 }
 
-.mock:nth-child(2) { transition-delay: 0.05s; }
-.mock:nth-child(3) { transition-delay: 0.1s; }
-.mock:nth-child(4) { transition-delay: 0.15s; }
+/* Kortet som dekkes av neste blir mørkere – satt fra js/kort.js */
+.dimme {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kort {
+  transform-origin: 50% 0;
+}
 
 .pil {
   display: inline-block;
-  transition: transform 0.3s ease;
+  transition: transform 220ms var(--ease-out);
 }
 
-/* Løft: hover med mus, .aktiv (satt av js/kort.js) på berøringsskjerm */
-@media (hover: hover) {
-  .kort:hover .vindu {
-    transform: translateY(-22px) rotateX(9deg);
-    box-shadow: 0 50px 60px -30px rgba(0, 0, 0, 0.5);
-  }
-  .kort:hover .mock {
-    transform: translateY(-36px) translateZ(40px) rotateX(9deg);
-    box-shadow: 0 50px 50px -26px rgba(0, 0, 0, 0.5);
-  }
+@media (hover: hover) and (pointer: fine) {
   .kort:hover .pil {
     transform: translateX(6px);
   }
+  /* Reserve uten JS */
+  html:not(.js) .kort:hover .enhet,
+  html:not(.js) .kort:hover .mock {
+    transform: translateY(-22px) rotateX(9deg);
+  }
+  html:not(.js) .kort:hover .skygge {
+    opacity: 1;
+  }
 }
 
-.kort.aktiv .vindu {
-  transform: translateY(-22px) rotateX(9deg);
-  box-shadow: 0 50px 60px -30px rgba(0, 0, 0, 0.5);
+/* Inngang: én gang per besøk. Overskriften er hovedrollen, første kort følger. */
+@keyframes stig {
+  from {
+    opacity: 0;
+    transform: translateY(var(--fra, 14px));
+    filter: blur(4px);
+  }
 }
 
-.kort.aktiv .mock {
-  transform: translateY(-36px) translateZ(40px) rotateX(9deg);
-  box-shadow: 0 50px 50px -26px rgba(0, 0, 0, 0.5);
+@keyframes stig-kort {
+  from {
+    opacity: 0;
+    transform: translateY(56px);
+  }
+}
+
+.js .hero .linje {
+  animation: stig 760ms var(--ease-out) backwards;
+}
+
+.js .hero .linje--gra {
+  --fra: 10px;
+  animation-delay: 90ms;
+}
+
+.js .topp {
+  animation: fade 600ms var(--ease-out) 40ms backwards;
+}
+
+.js .kort:first-child {
+  animation: stig-kort 1000ms var(--ease-out) 170ms backwards;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
 }
 
 @media (max-width: 1100px) {
@@ -576,7 +642,8 @@ img {
   .kort-lenke {
     font-size: 15px;
   }
-  .vindu {
+  .vindu,
+  .enhet > .skygge {
     border-radius: 10px 10px 0 0;
   }
   .vindu .bar {
@@ -595,22 +662,21 @@ img {
   .mock {
     border-radius: 12px;
   }
+  .mock-flate {
+    box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.35);
+  }
   .mock:nth-child(4) {
     display: none;
-  }
-  .kort.aktiv .mock {
-    transform: translateY(-24px) translateZ(30px) rotateX(9deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .enhet,
-  .mock,
   .pil {
     transition: none;
   }
-  .kort.aktiv .vindu,
-  .kort.aktiv .mock {
-    transform: none;
+  /* Samme timing, bare opacity – ingen bevegelse */
+  .js .hero .linje,
+  .js .kort:first-child {
+    animation-name: fade;
   }
 }
