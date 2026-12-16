@@ -1,0 +1,955 @@
+<!doctype html>
+<html lang="no">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Kristoffer Johnsen Solberg</title>
+    <script>
+      (() => {
+        try {
+          const theme = localStorage.getItem("cv-theme");
+          if (theme === "light" || theme === "dark") {
+            document.documentElement.dataset.theme = theme;
+          }
+        } catch (_) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #ffffff;
+        --fg: #141414;
+        --fg-strong: #0a0a0a;
+        --muted: #767472;
+        --line: #d8d2c4;
+        --canvas-opacity: 0.5;
+        --canvas-blend: multiply;
+        --kbd-bg: rgba(20, 20, 20, 0.04);
+        --overlay-bg: rgba(20, 20, 20, 0.18);
+        --palette-bg: rgba(255, 255, 255, 0.96);
+        --palette-border: rgba(20, 20, 20, 0.1);
+        --palette-input-border: rgba(20, 20, 20, 0.08);
+        --palette-hover: rgba(20, 20, 20, 0.05);
+        --palette-footer-bg: rgba(20, 20, 20, 0.025);
+        --palette-shadow: rgba(0, 0, 0, 0.12);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          color-scheme: dark;
+          --bg: #0d0d0d;
+          --fg: #e7e2d8;
+          --fg-strong: #fbf7ef;
+          --muted: #9b958c;
+          --line: #34302a;
+          --canvas-opacity: 0.28;
+          --canvas-blend: screen;
+          --kbd-bg: rgba(255, 255, 255, 0.06);
+          --overlay-bg: rgba(0, 0, 0, 0.42);
+          --palette-bg: rgba(18, 18, 18, 0.96);
+          --palette-border: rgba(255, 255, 255, 0.1);
+          --palette-input-border: rgba(255, 255, 255, 0.08);
+          --palette-hover: rgba(255, 255, 255, 0.06);
+          --palette-footer-bg: rgba(255, 255, 255, 0.035);
+          --palette-shadow: rgba(0, 0, 0, 0.45);
+        }
+      }
+
+      :root[data-theme="light"] {
+        color-scheme: light;
+        --bg: #ffffff;
+        --fg: #141414;
+        --fg-strong: #0a0a0a;
+        --muted: #767472;
+        --line: #d8d2c4;
+        --canvas-opacity: 0.5;
+        --canvas-blend: multiply;
+        --kbd-bg: rgba(20, 20, 20, 0.04);
+        --overlay-bg: rgba(20, 20, 20, 0.18);
+        --palette-bg: rgba(255, 255, 255, 0.96);
+        --palette-border: rgba(20, 20, 20, 0.1);
+        --palette-input-border: rgba(20, 20, 20, 0.08);
+        --palette-hover: rgba(20, 20, 20, 0.05);
+        --palette-footer-bg: rgba(20, 20, 20, 0.025);
+        --palette-shadow: rgba(0, 0, 0, 0.12);
+      }
+
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #0d0d0d;
+        --fg: #e7e2d8;
+        --fg-strong: #fbf7ef;
+        --muted: #9b958c;
+        --line: #34302a;
+        --canvas-opacity: 0.28;
+        --canvas-blend: screen;
+        --kbd-bg: rgba(255, 255, 255, 0.06);
+        --overlay-bg: rgba(0, 0, 0, 0.42);
+        --palette-bg: rgba(18, 18, 18, 0.96);
+        --palette-border: rgba(255, 255, 255, 0.1);
+        --palette-input-border: rgba(255, 255, 255, 0.08);
+        --palette-hover: rgba(255, 255, 255, 0.06);
+        --palette-footer-bg: rgba(255, 255, 255, 0.035);
+        --palette-shadow: rgba(0, 0, 0, 0.45);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        background: var(--bg);
+        color: var(--fg);
+        font-family:
+          "Geist Mono", "JetBrains Mono", "SF Mono", "Menlo", monospace;
+        font-size: 16px;
+        font-weight: 400;
+        line-height: 1.55;
+        letter-spacing: -0.005em;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        overflow-x: hidden;
+      }
+
+      #shader-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 0;
+        pointer-events: none;
+        opacity: var(--canvas-opacity);
+        mix-blend-mode: var(--canvas-blend);
+      }
+
+      .container {
+        position: relative;
+        z-index: 3;
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 104px 56px 160px;
+      }
+
+      header {
+        margin-bottom: 96px;
+      }
+
+      .name {
+        font-size: 17px;
+        font-weight: 600;
+        color: var(--fg-strong);
+        letter-spacing: -0.015em;
+        margin-bottom: 6px;
+      }
+
+      .tagline {
+        font-size: 16px;
+        color: var(--muted);
+        margin-bottom: 36px;
+        max-width: 580px;
+        line-height: 1.55;
+      }
+
+      .contact-line {
+        color: var(--muted);
+        font-size: 14px;
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .contact-line a {
+        color: var(--fg);
+        text-decoration: none;
+        border-bottom: 1px solid transparent;
+        transition: border-color 0.25s ease;
+      }
+      .contact-line a:hover {
+        border-bottom-color: var(--fg);
+      }
+      .contact-line .sep {
+        color: var(--line);
+      }
+
+      section {
+        margin-bottom: 72px;
+      }
+
+      h2 {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 28px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      h2::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--line);
+      }
+
+      p {
+        margin-bottom: 16px;
+        color: var(--fg);
+        font-size: 16px;
+        line-height: 1.6;
+      }
+      p:last-child {
+        margin-bottom: 0;
+      }
+      p.muted {
+        color: var(--muted);
+      }
+
+      .work-item {
+        margin-bottom: 40px;
+        position: relative;
+      }
+      .work-item:last-child {
+        margin-bottom: 0;
+      }
+
+      .work-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 10px;
+        gap: 16px;
+      }
+
+      .work-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--fg-strong);
+        letter-spacing: -0.01em;
+      }
+      .work-title .role {
+        color: var(--muted);
+        font-weight: 400;
+      }
+
+      .work-date {
+        color: var(--muted);
+        font-size: 13px;
+        white-space: nowrap;
+        letter-spacing: 0.01em;
+      }
+
+      .work-desc {
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.65;
+        max-width: 720px;
+      }
+
+      /* Side project items: compact one-liner format */
+      .side-item {
+        margin-bottom: 18px;
+      }
+      .side-item:last-child {
+        margin-bottom: 0;
+      }
+      .side-item .side-header {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        margin-bottom: 4px;
+        flex-wrap: wrap;
+      }
+      .side-item .side-name {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--fg-strong);
+      }
+      .side-item .side-link {
+        font-size: 15px;
+        color: var(--muted);
+        text-decoration: none;
+        border-bottom: 1px solid var(--line);
+        transition: border-color 0.25s ease;
+      }
+      .side-item .side-link:hover {
+        border-bottom-color: var(--fg);
+      }
+      .side-item .side-desc {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.6;
+        max-width: 720px;
+      }
+
+      ul.skill-list {
+        list-style: none;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      ul.skill-list li {
+        margin-bottom: 12px;
+        padding-left: 22px;
+        position: relative;
+        line-height: 1.65;
+      }
+      ul.skill-list li::before {
+        content: "—";
+        position: absolute;
+        left: 0;
+        color: var(--line);
+      }
+
+      footer {
+        margin-top: 120px;
+        padding-top: 28px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 13px;
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .footer-actions {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        flex-wrap: wrap;
+      }
+      .theme-toggle {
+        appearance: none;
+        background: transparent;
+        border: none;
+        color: var(--muted);
+        cursor: pointer;
+        font: inherit;
+        padding: 0;
+        text-decoration: none;
+      }
+      .theme-toggle:hover {
+        color: var(--fg);
+      }
+      .theme-toggle span {
+        color: var(--fg);
+      }
+      .footer-hint kbd {
+        display: inline-block;
+        padding: 3px 7px;
+        background: var(--kbd-bg);
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        font-size: 12px;
+        font-family: inherit;
+        color: var(--fg);
+      }
+
+      /* COMMAND PALETTE — neutral grey, no cream tint */
+      .palette-overlay {
+        position: fixed;
+        inset: 0;
+        background: var(--overlay-bg);
+        backdrop-filter: blur(16px) saturate(110%);
+        -webkit-backdrop-filter: blur(16px) saturate(110%);
+        z-index: 100;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding-top: 18vh;
+      }
+      .palette-overlay.open {
+        opacity: 1;
+        pointer-events: all;
+      }
+
+      .palette {
+        background: var(--palette-bg);
+        border: 1px solid var(--palette-border);
+        border-radius: 12px;
+        width: 580px;
+        max-width: 92vw;
+        max-height: 60vh;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 24px 64px var(--palette-shadow);
+        overflow: hidden;
+        transform: translateY(-8px) scale(0.99);
+        opacity: 0;
+        transition:
+          transform 0.22s cubic-bezier(0.25, 0.8, 0.25, 1),
+          opacity 0.22s ease;
+      }
+      .palette-overlay.open .palette {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+
+      .palette-input {
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid var(--palette-input-border);
+        color: var(--fg);
+        font-family: inherit;
+        font-size: 15px;
+        padding: 20px 24px;
+        outline: none;
+        width: 100%;
+        letter-spacing: -0.01em;
+      }
+      .palette-input::placeholder {
+        color: var(--muted);
+      }
+
+      .palette-results {
+        overflow-y: auto;
+        flex: 1;
+        padding: 6px 0;
+      }
+      .palette-item {
+        padding: 10px 24px;
+        cursor: pointer;
+        font-size: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+      .palette-item:hover,
+      .palette-item.selected {
+        background: var(--palette-hover);
+      }
+      .palette-item .item-label {
+        color: var(--fg-strong);
+        font-weight: 500;
+      }
+      .palette-item .item-sub {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .palette-footer {
+        padding: 12px 24px;
+        border-top: 1px solid var(--palette-input-border);
+        font-size: 11px;
+        color: var(--muted);
+        display: flex;
+        gap: 18px;
+        background: var(--palette-footer-bg);
+      }
+      .palette-footer span {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .palette-footer kbd {
+        padding: 2px 6px;
+        background: var(--kbd-bg);
+        border: 1px solid var(--palette-border);
+        border-radius: 4px;
+        font-size: 10px;
+        font-family: inherit;
+      }
+
+      @media (max-width: 720px) {
+        html,
+        body {
+          font-size: 15px;
+        }
+        .container {
+          padding: 64px 24px 100px;
+        }
+        .work-header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 2px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #shader-canvas {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="shader-canvas"></canvas>
+
+    <div class="container">
+      <header>
+        <div class="name">Kristoffer Johnsen Solberg</div>
+        <div class="tagline">
+          Designer, analytiker, utvikler. Bygger hele produktet.
+        </div>
+        <div class="contact-line">
+          <a href="mailto:kristoffer@tataki.no">kristoffer@tataki.no</a>
+          <span class="sep">·</span>
+          <a
+            href="https://www.linkedin.com/in/kristoffer-johnsen-solberg-b8516650/"
+            >LinkedIn</a
+          >
+        </div>
+      </header>
+
+      <section>
+        <h2>Nå</h2>
+        <p>
+          I pappapermisjon. Bygger Ginko — regnskap, skattemelding og
+          styringsverktøy for holdingselskaper.
+        </p>
+        <p class="muted">
+          Åpen for samtaler om innleid CTO, cofounder eller teknisk lederrolle i
+          startups og scale-ups med tydelig produkt-DNA.
+        </p>
+      </section>
+
+      <section>
+        <h2>Utvalgt arbeid</h2>
+
+        <div class="work-item">
+          <div class="work-header">
+            <div class="work-title">
+              Aparta <span class="role">— innleid CTO</span>
+            </div>
+            <div class="work-date">2025 — 2026</div>
+          </div>
+          <div class="work-desc">
+            Bygde plattformen fra null som eneste utvikler og teknisk leder:
+            monorepo, komponentbibliotek, autentisering, søknadsflyter,
+            konfigurerbar prismotor, CRM, kundeportal, AI-agenter for
+            innholdsdrift på tvers av ni markeder.
+          </div>
+        </div>
+
+        <div class="work-item">
+          <div class="work-header">
+            <div class="work-title">
+              Nordvik Megler <span class="role">— via Unfold</span>
+            </div>
+            <div class="work-date">2024</div>
+          </div>
+          <div class="work-desc">
+            Interne verktøy for eiendomsmeglere. Bygde digital signeringsflyt
+            med dynamiske tilbud og BankID-integrasjon.
+          </div>
+        </div>
+
+        <div class="work-item">
+          <div class="work-header">
+            <div class="work-title">Strawberry &amp; Spenn julekalender</div>
+            <div class="work-date">2023, 2024</div>
+          </div>
+          <div class="work-desc">
+            To spillplattformer for julekalendere med titusenvis av spillere.
+            Spillutvikling, plattform og drift. Den ene som eneste utvikler, den
+            andre som leder av utviklingsteamet.
+          </div>
+        </div>
+
+        <div class="work-item">
+          <div class="work-header">
+            <div class="work-title">
+              Nordpeis <span class="role">— via Qvisten</span>
+            </div>
+            <div class="work-date">2023</div>
+          </div>
+          <div class="work-desc">
+            3D-produktvelger for peis. Dynamisk konfigurasjon av farger,
+            størrelser og tilbehør med 3D-rendering på mobil og desktop.
+          </div>
+        </div>
+
+        <div class="work-item">
+          <div class="work-header">
+            <div class="work-title">
+              Samla <span class="role">— via Unfold</span>
+            </div>
+            <div class="work-date">2022</div>
+          </div>
+          <div class="work-desc">
+            Medlemsplattform for frivillige organisasjoner. Verktøy for
+            styremøter, kommunikasjon og organisering. Innleid som utvikler.
+          </div>
+        </div>
+
+        <div class="work-item">
+          <div class="work-header">
+            <div class="work-title">
+              Ginko <span class="role">— grunnlegger</span>
+            </div>
+            <div class="work-date">2025 — nå</div>
+          </div>
+          <div class="work-desc">
+            Bygger automatisert regnskap og skattemelding for norske
+            holdingselskaper. Integrasjoner mot Skatteetaten og Brønnøysund via
+            Maskinporten.
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Sideprosjekter</h2>
+
+        <div class="side-item">
+          <div class="side-header">
+            <span class="side-name">Bade</span>
+            <a
+              href="https://apps.apple.com/no/app/bade/id1620688007"
+              class="side-link"
+              >App Store</a
+            >
+          </div>
+          <div class="side-desc">
+            React Native-app for badelogging med live temperatur og lokasjon.
+            Finne nye badesteder, dele opplevelser. Et par hundre brukere.
+          </div>
+        </div>
+
+        <div class="side-item">
+          <div class="side-header">
+            <span class="side-name">Trippy</span>
+            <a
+              class="side-link"
+              href="https://trippy.lat"
+              target="_blank"
+              rel="noopener"
+              >trippy.lat</a
+            >
+          </div>
+          <div class="side-desc">
+            Passordløs, gruppebasert reiseblogg- og videoplattform. Alternativ
+            til Instagram for nære relasjoner.
+          </div>
+        </div>
+
+        <div class="side-item">
+          <div class="side-header">
+            <span class="side-name">analytics.rip</span>
+            <a
+              class="side-link"
+              href="https://analytics.rip"
+              target="_blank"
+              rel="noopener"
+              >analytics.rip</a
+            >
+          </div>
+          <div class="side-desc">
+            Kuratert samleside for alle analytics-verktøy som finnes.
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Hvordan jeg jobber</h2>
+        <ul class="skill-list">
+          <li>
+            Sterkest fra null til én. Skisserer, navngir, prototyper raskt.
+            Bygger merkevare og identitet før jeg shipper — det gir energi som
+            varer hele veien.
+          </li>
+          <li>
+            Velger pragmatisk fremfor elegant. Heller en stygg løsning som gir
+            verdi nå enn en perfekt løsning som ikke når kunder.
+          </li>
+          <li>
+            AI som integrert verktøy, ikke demo. Bygger egne agent-harnesses og
+            plugins på toppen av pi.dev og AI SDKs. Det er sånn jeg shipper i
+            takt med større team.
+          </li>
+          <li>
+            Hybrid bakgrunn — design, analyse, kode — gjør at jeg tar
+            produktbeslutninger med både teft og tall. Kan Figma og git like
+            flytende.
+          </li>
+          <li>
+            Bygger team på komplementaritet, ikke duplisering. Første ansatt
+            skal være sterk der jeg er svak — skalering, infra, distribuerte
+            systemer.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Bakgrunn</h2>
+        <ul class="skill-list">
+          <li>
+            Bekk — interaksjonsdesigner, produktutvikler, fagleder (2018–2021)
+          </li>
+          <li>Visma — manager digital sales, management trainee (2015–2018)</li>
+          <li>Apple Norge — sales trainer (2012–2014)</li>
+          <li>NHH — Master i økonomi (2013–2015)</li>
+        </ul>
+      </section>
+
+      <footer>
+        <div>tataki.no/cv</div>
+        <div class="footer-actions">
+          <button class="theme-toggle" id="theme-toggle" type="button">
+            tema: <span id="theme-label">system</span>
+          </button>
+          <div class="footer-hint"><kbd>⌘</kbd> <kbd>K</kbd> for søk</div>
+        </div>
+      </footer>
+    </div>
+
+    <div class="palette-overlay" id="palette">
+      <div class="palette">
+        <input
+          type="text"
+          class="palette-input"
+          id="palette-input"
+          placeholder="Søk i seksjoner, prosjekter, lenker…"
+          autocomplete="off"
+        />
+        <div class="palette-results" id="palette-results"></div>
+        <div class="palette-footer">
+          <span><kbd>↑</kbd><kbd>↓</kbd> naviger</span>
+          <span><kbd>↵</kbd> velg</span>
+          <span><kbd>esc</kbd> lukk</span>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      //
+      // ============================================
+      // THEME TOGGLE
+      // ============================================
+      //
+      const themeToggle = document.getElementById("theme-toggle");
+      const themeLabel = document.getElementById("theme-label");
+      const themeMedia = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function effectiveTheme() {
+        return (
+          document.documentElement.dataset.theme ||
+          (themeMedia.matches ? "dark" : "light")
+        );
+      }
+
+      function updateThemeLabel() {
+        const theme = effectiveTheme();
+        themeLabel.textContent = theme === "dark" ? "mørk" : "lys";
+        themeToggle.setAttribute(
+          "aria-label",
+          `Bytt til ${theme === "dark" ? "lys" : "mørk"} modus`,
+        );
+      }
+
+      themeToggle.addEventListener("click", () => {
+        const nextTheme = effectiveTheme() === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = nextTheme;
+        try {
+          localStorage.setItem("cv-theme", nextTheme);
+        } catch (_) {}
+        updateThemeLabel();
+      });
+      themeMedia.addEventListener("change", updateThemeLabel);
+      updateThemeLabel();
+
+      //
+      // ============================================
+      // COMMAND PALETTE
+      // ============================================
+      //
+      const palette = document.getElementById("palette");
+      const paletteInput = document.getElementById("palette-input");
+      const paletteResults = document.getElementById("palette-results");
+
+      const paletteItems = [
+        { label: "Nå", sub: "seksjon", action: () => scrollToHeading("nå") },
+        {
+          label: "Utvalgt arbeid",
+          sub: "seksjon",
+          action: () => scrollToHeading("utvalgt arbeid"),
+        },
+        {
+          label: "Sideprosjekter",
+          sub: "seksjon",
+          action: () => scrollToHeading("sideprosjekter"),
+        },
+        {
+          label: "Hvordan jeg jobber",
+          sub: "seksjon",
+          action: () => scrollToHeading("hvordan jeg jobber"),
+        },
+        {
+          label: "Bakgrunn",
+          sub: "seksjon",
+          action: () => scrollToHeading("bakgrunn"),
+        },
+        {
+          label: "Aparta",
+          sub: "innleid cto, 2025—2026",
+          action: () => scrollToText("Aparta"),
+        },
+        {
+          label: "Nordvik Megler",
+          sub: "meglerverktøy, 2024",
+          action: () => scrollToText("Nordvik"),
+        },
+        {
+          label: "Samla",
+          sub: "medlemsplattform, 2022",
+          action: () => scrollToText("Samla"),
+        },
+        {
+          label: "Nordpeis",
+          sub: "3d-konfigurator, 2023",
+          action: () => scrollToText("Nordpeis"),
+        },
+        {
+          label: "Strawberry julekalender",
+          sub: "spillplattform, 2023, 2024",
+          action: () => scrollToText("Strawberry"),
+        },
+        {
+          label: "Ginko",
+          sub: "nå, 2025—",
+          action: () => scrollToText("Ginko"),
+        },
+        {
+          label: "Bade",
+          sub: "sideprosjekt, react native",
+          action: () => scrollToText("Bade"),
+        },
+        {
+          label: "Trippy",
+          sub: "sideprosjekt, reiseblogg",
+          action: () => scrollToText("Trippy"),
+        },
+        {
+          label: "analytics.rip",
+          sub: "sideprosjekt, analyseverktøy",
+          action: () => scrollToText("analytics.rip"),
+        },
+        {
+          label: "E-post",
+          sub: "kristoffer@tataki.no",
+          action: () => (window.location.href = "mailto:kristoffer@tataki.no"),
+        },
+        {
+          label: "LinkedIn",
+          sub: "åpne profil",
+          action: () =>
+            window.open(
+              "https://www.linkedin.com/in/kristoffer-johnsen-solberg-b8516650/",
+              "_blank",
+            ),
+        },
+        {
+          label: "tataki.no",
+          sub: "selskap",
+          action: () => window.open("https://tataki.no", "_blank"),
+        },
+      ];
+
+      let selectedIdx = 0;
+      let currentResults = paletteItems;
+
+      function scrollToHeading(text) {
+        for (const h of document.querySelectorAll("h2")) {
+          if (h.textContent.toLowerCase().includes(text.toLowerCase())) {
+            h.scrollIntoView({ behavior: "smooth", block: "start" });
+            closePalette();
+            return;
+          }
+        }
+      }
+      function scrollToText(text) {
+        const allItems = [
+          ...document.querySelectorAll(".work-item"),
+          ...document.querySelectorAll(".side-item"),
+        ];
+        for (const item of allItems) {
+          if (item.textContent.toLowerCase().includes(text.toLowerCase())) {
+            item.scrollIntoView({ behavior: "smooth", block: "center" });
+            closePalette();
+            return;
+          }
+        }
+      }
+      function renderResults(q) {
+        q = q.toLowerCase().trim();
+        const filtered = q
+          ? paletteItems.filter(
+              (i) =>
+                i.label.toLowerCase().includes(q) ||
+                i.sub.toLowerCase().includes(q),
+            )
+          : paletteItems;
+        if (selectedIdx >= filtered.length) selectedIdx = 0;
+        paletteResults.innerHTML = "";
+        filtered.forEach((item, i) => {
+          const div = document.createElement("div");
+          div.className =
+            "palette-item" + (i === selectedIdx ? " selected" : "");
+          div.innerHTML = `<span class="item-label">${item.label}</span><span class="item-sub">${item.sub}</span>`;
+          div.addEventListener("click", () => item.action());
+          div.addEventListener("mouseenter", () => {
+            selectedIdx = i;
+            [...paletteResults.children].forEach((c, idx) =>
+              c.classList.toggle("selected", idx === i),
+            );
+          });
+          paletteResults.appendChild(div);
+        });
+        return filtered;
+      }
+      function openPalette() {
+        palette.classList.add("open");
+        paletteInput.value = "";
+        selectedIdx = 0;
+        currentResults = renderResults("");
+        setTimeout(() => paletteInput.focus(), 80);
+      }
+      function closePalette() {
+        palette.classList.remove("open");
+      }
+      paletteInput.addEventListener("input", (e) => {
+        selectedIdx = 0;
+        currentResults = renderResults(e.target.value);
+      });
+      paletteInput.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          selectedIdx = Math.min(selectedIdx + 1, currentResults.length - 1);
+          currentResults = renderResults(paletteInput.value);
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          selectedIdx = Math.max(selectedIdx - 1, 0);
+          currentResults = renderResults(paletteInput.value);
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          if (currentResults[selectedIdx]) currentResults[selectedIdx].action();
+        } else if (e.key === "Escape") {
+          closePalette();
+        }
+      });
+      palette.addEventListener("click", (e) => {
+        if (e.target === palette) closePalette();
+      });
+      document.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+          e.preventDefault();
+          if (palette.classList.contains("open")) closePalette();
+          else openPalette();
+        }
+      });
+    </script>
+  </body>
+</html>
