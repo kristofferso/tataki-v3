@@ -200,21 +200,24 @@
     el.append(d);
     return d;
   });
+  const TRINN = 0.02; // skalering per kort som ligger oppå
   let stabelRamme = 0;
   const stabel = () => {
     stabelRamme = 0;
     if (reduser.matches) return;
     const topper = kortene.map((el) => el.getBoundingClientRect().top);
     const h = kortene[0].offsetHeight;
+    // Hvor langt kort j har lagt seg over kort j-1 (0 = ikke nådd, 1 = på plass)
+    const dekning = topper.map((t, j) =>
+      j === 0 ? 0 : Math.max(0, Math.min(1, 1 - (t - topper[j - 1]) / h))
+    );
+    // Dybden er summen av kortene som ligger oppå, så hvert lag gir like
+    // stort trinn i bredde – stabelen smalner jevnt bakover.
     let dybde = 0;
     for (let i = kortene.length - 1; i >= 0; i--) {
-      const dekket = i < kortene.length - 1
-        ? Math.max(0, Math.min(1, 1 - (topper[i + 1] - topper[i]) / h))
-        : 0;
-      dybde = dekket * (1 + dybde);
-      const d = Math.min(dybde, 3);
-      kortene[i].style.transform = d > 0.001 ? `scale(${1 - 0.03 * d})` : "";
-      dimmere[i].style.opacity = (0.12 * Math.min(d, 1.5)).toFixed(3);
+      kortene[i].style.transform = dybde > 0.001 ? `scale(${1 - TRINN * dybde})` : "";
+      dimmere[i].style.opacity = (0.1 * Math.min(dybde, 1.5)).toFixed(3);
+      dybde += dekning[i];
     }
   };
   const planleggStabel = () => {

@@ -37,7 +37,7 @@ Oppdatert versjon av det opprinnelige oppdraget (som var skrevet for Next.js i `
 - Enhetene drives av fjærer i `js/kort.js` (respons + demping). Løft: kritisk dempet opp (0,5 s), underdempet ned (0,42 s, demping 0,55), så den lander med et lite dupp. Trykk snapper ned (0,14 s), slipp spretter opp (0,34 s, demping 0,5).
 - Enheten vipper litt mot pekeren. Bade-telefonene har ulik responstid, så de løfter seg som en bølge.
 - Lyset i ditheren følger pekeren på en treg fjær.
-- Stabel: kortet som dekkes skaleres ned (3 % per lag) og mørkner, 1:1 med scroll.
+- Stabel: hvert kort som ligger oppå skalerer kortet under ned 2 %, så stabelen smalner jevnt bakover. Mørkner litt, 1:1 med scroll.
 - Inngang én gang: overskriftslinjene og første kort, `cubic-bezier(0.23, 1, 0.32, 1)`.
 - Telefonene har eget `perspective()` i stedet for delt `preserve-3d`, som ga uskarp rastrering i Chrome.
 - Redusert bevegelse: ingen fjærer, ingen stabel, inngangen bare som fade.
