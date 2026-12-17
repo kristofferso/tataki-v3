@@ -38,7 +38,7 @@ Oppdatert versjon av det opprinnelige oppdraget (som var skrevet for Next.js i `
 - Enheten vipper litt mot pekeren. Bade-telefonene har ulik responstid, så de løfter seg som en bølge.
 - Lyset i ditheren følger pekeren på en treg fjær.
 - Stabel: hvert kort som ligger oppå skalerer kortet under ned 2 %, så stabelen smalner jevnt bakover. Mørkner litt, 1:1 med scroll.
-- Inngang én gang: overskriftslinjene og første kort, `cubic-bezier(0.23, 1, 0.32, 1)`.
+- Inngang: overskriftslinjene ved lasting, og hvert kort første gang det kommer i bildet (fade + 64 px, 0,9–1,1 s, `cubic-bezier(0.23, 1, 0.32, 1)`). Kort som kommer samtidig går som en bølge: 0, 90, 160, 215, 255 ms.
 - Telefonene har eget `perspective()` i stedet for delt `preserve-3d`, som ga uskarp rastrering i Chrome.
 - Redusert bevegelse: ingen fjærer, ingen stabel, inngangen bare som fade.
 

@@ -320,7 +320,7 @@ img {
   --kort-pad: 34px 40px 0;
   --scene-top: 150px;
   --vindu-b: 70%;
-  --vindu-bunn: -150px;
+  --vindu-bunn: -90px;
   --mock-b: 220px;
   --mock-gap: 20px;
   --mock-bunn: -70px;
@@ -468,6 +468,23 @@ img {
   background: #4a4a4a;
 }
 
+/* Lys vindusramme (alle unntatt Obao) */
+.vindu--lys {
+  background: #f4f2ec;
+}
+
+.vindu--lys .bar {
+  box-shadow: inset 0 -1px 0 rgba(18, 18, 18, 0.07);
+}
+
+.vindu.vindu--lys .bar i {
+  background: #d5d1c8;
+}
+
+.vindu.vindu--lys .bar b {
+  background: #e4e0d7;
+}
+
 .vindu .bar b {
   display: block;
   width: 34%;
@@ -559,13 +576,6 @@ img {
   }
 }
 
-@keyframes stig-kort {
-  from {
-    opacity: 0;
-    transform: translateY(56px);
-  }
-}
-
 .js .hero .linje {
   animation: stig 760ms var(--ease-out) backwards;
 }
@@ -579,8 +589,18 @@ img {
   animation: fade 600ms var(--ease-out) 40ms backwards;
 }
 
-.js .kort:first-child {
-  animation: stig-kort 1000ms var(--ease-out) 170ms backwards;
+/* Kortene glir inn første gang de kommer i bildet. js/kort.js setter .vist
+   og en forsinkelse per kort, så kort som kommer samtidig går som en bølge.
+   Egen translate-egenskap, så den ikke kolliderer med stabel-skaleringen. */
+.js .kort {
+  transition:
+    opacity 900ms var(--ease-out) var(--forsinkelse, 0ms),
+    translate 1100ms var(--ease-out) var(--forsinkelse, 0ms);
+}
+
+.js .kort:not(.vist) {
+  opacity: 0;
+  translate: 0 64px;
 }
 
 @keyframes fade {
@@ -593,7 +613,7 @@ img {
   .produkter {
     --kort-h: 600px;
     --vindu-b: 78%;
-    --vindu-bunn: -120px;
+    --vindu-bunn: -70px;
     --mock-b: 180px;
     --mock-gap: 16px;
   }
@@ -608,7 +628,7 @@ img {
     --kort-pad: 24px 22px 0;
     --scene-top: 150px;
     --vindu-b: 90%;
-    --vindu-bunn: -70px;
+    --vindu-bunn: -35px;
     --mock-b: 30%;
     --mock-gap: 10px;
     --mock-bunn: -40px;
@@ -675,8 +695,10 @@ img {
     transition: none;
   }
   /* Samme timing, bare opacity – ingen bevegelse */
-  .js .hero .linje,
-  .js .kort:first-child {
+  .js .hero .linje {
     animation-name: fade;
+  }
+  .js .kort:not(.vist) {
+    translate: none;
   }
 }

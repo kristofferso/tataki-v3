@@ -189,6 +189,40 @@
   );
   kortene.forEach((k) => lofter.observe(k));
 
+  // ---------------------------------------------------------------- inngang
+
+  // Hvert kort glir inn første gang det kommer i bildet. Kort som kommer
+  // samtidig får forsinkelse etter tur med avtagende mellomrom, så de går
+  // som en bølge og ikke som en metronom.
+  const BOLGE = [0, 90, 160, 215, 255, 285];
+  let forsteRunde = true;
+  const vis = (el, ms) => {
+    el.style.setProperty("--forsinkelse", ms + "ms");
+    el.classList.add("vist");
+    setTimeout(() => el.style.removeProperty("--forsinkelse"), ms + 1200);
+  };
+  if ("IntersectionObserver" in window) {
+    const inngang = new IntersectionObserver(
+      (oppf) => {
+        const nye = oppf
+          .filter((o) => o.isIntersecting)
+          .map((o) => o.target)
+          .sort((a, b) => kortene.indexOf(a) - kortene.indexOf(b));
+        // Ved første lasting venter kortene til overskriften har startet
+        const start = forsteRunde ? 180 : 0;
+        forsteRunde = false;
+        nye.forEach((el, i) => {
+          inngang.unobserve(el);
+          vis(el, start + BOLGE[Math.min(i, BOLGE.length - 1)]);
+        });
+      },
+      { rootMargin: "0px 0px -6% 0px", threshold: 0.08 }
+    );
+    kortene.forEach((k) => inngang.observe(k));
+  } else {
+    kortene.forEach((k) => k.classList.add("vist"));
+  }
+
   // ---------------------------------------------------------------- stabel
 
   // Kortet som dekkes av de neste krymper litt og mørkner – direkte på scroll,
